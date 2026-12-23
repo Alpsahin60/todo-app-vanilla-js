@@ -1,318 +1,291 @@
-/* ========================================
-   1. Allgemeines Layout und Grundstruktur
-   - Setzt globale Schriftart, Farben und Layout für die Seite.
-======================================== */
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("fonts/libre-franklin-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("fonts/libre-franklin-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Schreibtischunterlage (mat) und Kalenderblatt (sheet) */
 :root {
-    --primary: #2563eb;  /* Blau */
-    --primary-dark: #1e40af;
-    --secondary: #22c55e; /* Grün */
-    --secondary-dark: #15803d;
-    --light-bg: #f2f4f8;
-    --dark-text: #1e1e1e;
-  }
-  
+  color-scheme: light dark;
+  --mat: light-dark(#1f4b3a, #0f2219);
+  --mat-deep: light-dark(#163a2c, #0a1811);
+  --on-mat: light-dark(#ffffff, #e9f1ec);
+  --on-mat-soft: light-dark(#bfd5c9, #a3bcae);
+  --mat-line: light-dark(#7ca592, #5f8573);
+  --sheet: light-dark(#ffffff, #222a26);
+  --sheet-shade: light-dark(#eef3f0, #2f3934);
+  --ink: light-dark(#18211c, #e9eeeb);
+  --ink-soft: light-dark(#56635c, #a3b0a9);
+  --line: light-dark(#d3dcd7, #3d4843);
+  --field-line: light-dark(#7d8b84, #83928a);
+  --green: light-dark(#1f5c45, #8fd0b0);
+  --on-green: light-dark(#ffffff, #0f2219);
+  --red: light-dark(#b3201b, #ff9d92);
+
+  font-family: "Libre Franklin", system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--mat);
+  color: var(--ink);
+}
+
+h1, h2, p, ul, fieldset { margin: 0; padding: 0; }
+ul { list-style: none; }
+fieldset { min-width: 0; border: 0; }
+button, input, select, textarea { font: inherit; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.mat :focus-visible, .mat-foot :focus-visible { outline-color: #ffffff; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Bedienung auf der Unterlage */
+.mat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1rem 0;
+  color: var(--on-mat);
+}
+
+h1 { font-size: 1.5rem; font-weight: 750; letter-spacing: -0.015em; line-height: 1.2; }
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-light { background: var(--on-mat); color: light-dark(#163a2c, #0a1811); }
+.button-light:hover { background: var(--on-mat-soft); }
+.button-dark { background: var(--green); color: var(--on-green); }
+.button-dark:hover { background: color-mix(in oklab, var(--green), var(--ink) 25%); }
+.button-quiet { border-color: var(--field-line); background: transparent; color: var(--ink); }
+.button-quiet:hover { background: var(--sheet-shade); }
+
+kbd { display: none; font: inherit; font-size: 0.8125rem; font-weight: 450; }
+
+.search { flex-basis: 100%; }
+.search label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; color: var(--on-mat-soft); }
+
+.search input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--mat-line);
+  border-radius: 4px;
+  background: var(--mat-deep);
+  color: var(--on-mat);
+}
+
+/* Das eingebaute Löschkreuz ist auf dunklem Grund kaum zu sehen; Esc leert das Feld ebenso. */
+.search input::-webkit-search-cancel-button { appearance: none; }
+
+.tabs { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 0.25rem; }
+
+.tabs label {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 6px 6px 0 0;
+  color: var(--on-mat-soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tabs label:hover { color: var(--on-mat); background: var(--mat-deep); }
+.tabs label:has(:checked) { background: var(--sheet); color: var(--ink); }
+.tabs label:has(:focus-visible) { outline: 3px solid #ffffff; outline-offset: -6px; }
+.tabs label:has(:checked:focus-visible) { outline-color: var(--green); }
+.tabs [data-count] { font-variant-numeric: tabular-nums; font-weight: 450; }
+
+.mat-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 1rem;
+  color: var(--on-mat-soft);
+  font-size: 0.875rem;
+}
+
+.mat-foot select {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--mat-line);
+  border-radius: 4px;
+  background: var(--mat-deep);
+  color: var(--on-mat);
+}
+
+.mat-foot p { flex-basis: 100%; }
+
+/* Kalenderblatt */
+.sheet { min-height: 60dvh; padding: 0.5rem 1rem 2.5rem; background: var(--sheet); }
+
+.group { padding: 1.25rem 0 0.75rem; }
+.group + .group { border-top: 1px solid var(--line); }
+
+.day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; font-size: 0.9375rem; font-weight: 450; line-height: 1.35; }
+.day-number { font-size: 2.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+.day-distance { margin-left: auto; color: var(--ink-soft); }
+.is-today .day-distance { color: var(--green); font-weight: 700; }
+.day.is-overdue, .is-overdue .day-distance { color: var(--red); }
+.day-none { font-weight: 600; }
+
+.todo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.875rem; padding: 0.75rem 0; }
+.todo + .todo { border-top: 1px solid var(--line); }
+.todo > input { width: 1.375rem; height: 1.375rem; margin: 0.125rem 0 0; accent-color: var(--green); cursor: pointer; }
+.todo-body { min-width: 0; overflow-wrap: anywhere; }
+.todo-title { font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+.todo-description { max-width: 68ch; color: var(--ink-soft); white-space: pre-line; }
+.todo-meta { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: 0.875rem; color: var(--ink-soft); }
+.priority-high { color: var(--ink); font-weight: 700; }
+.is-done .todo-title { font-weight: 450; color: var(--ink-soft); text-decoration: line-through; }
+
+.todo-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.25rem; margin-left: -0.625rem; }
+
+.row-action {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--green);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.row-action:hover { background: var(--sheet-shade); }
+.row-action[data-action="delete"]:hover { color: var(--red); }
+
+.empty { max-width: 32rem; padding: 2.5rem 0; font-size: 1.125rem; }
+.empty > * + * { margin-top: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.notice { margin: 0.75rem 0; padding: 1rem; border: 2px solid var(--red); border-radius: 4px; }
+.notice p { max-width: 68ch; }
+.notice button { margin-top: 0.75rem; }
+
+/* Eingabe */
+dialog {
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+dialog::backdrop { background: rgb(6 18 12 / 0.6); }
+dialog h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+dialog form { display: grid; gap: 1.125rem; }
+
+.field { min-width: 0; }
+.field label { display: block; margin-bottom: 0.25rem; font-weight: 600; font-size: 0.9375rem; }
+
+.field input, .field select, .field textarea {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: 4px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.field textarea { resize: vertical; }
+.field [aria-invalid="true"] { border: 2px solid var(--red); }
+.field-error { margin-top: 0.25rem; color: var(--red); font-size: 0.9375rem; }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.125rem 1rem; }
+
+/* Rückmeldung */
+.toast { position: fixed; z-index: 1; inset: auto 1rem 1rem; display: flex; justify-content: center; pointer-events: none; }
+.toast p { padding: 0.75rem 1rem; overflow-wrap: anywhere; }
+.toast > * { background: var(--ink); color: var(--sheet); pointer-events: auto; }
+.toast > :first-child { border-radius: 4px 0 0 4px; }
+.toast > :last-child { border-radius: 0 4px 4px 0; }
+.toast > :only-child { border-radius: 4px; }
+.toast button { flex: none; padding: 0 1rem; border: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.toast button:focus-visible { outline-color: var(--sheet); outline-offset: -6px; }
+
+@media (min-width: 48rem) {
+  .day { display: grid; align-content: start; font-size: 0.875rem; }
+  .day-number { font-size: 3.5rem; margin-bottom: 0.25rem; }
+  .day-distance { margin: 0.25rem 0 0; }
+  .group { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem 0; }
+  .todo:first-child { padding-top: 0.25rem; }
+  .todo { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .todo-actions { grid-column: 3; align-self: start; margin: -0.625rem 0; }
+  .sheet { padding-inline: 2rem; }
+}
+
+@media (min-width: 62rem) {
   body {
-    font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
-    background-color: var(--light-bg);
-    margin: 0;
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
-    color: var(--dark-text);
+    display: grid;
+    grid-template: "mat sheet" 1fr "foot sheet" auto / 18rem minmax(0, 60rem);
+    padding: 2rem 2rem 0 1.5rem;
   }
-  
-  /* Überschrift */
-  h1 {
-    font-size: 3rem;
-    font-weight: 700;
-    background: linear-gradient(to right, var(--primary), var(--secondary));
-    -webkit-background-clip: text;
-    color: transparent;
-    margin-bottom: 2rem;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    letter-spacing: 1px;
-  }
-  
-  /* ========================================
-     2. Todo-Liste & Einzel-Todo-Darstellung
-  ======================================== */
-  #todo-list {
-    width: 100%;
-    max-width: 640px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  
-  .todo {
-    background: #fff;
-    padding: 1.5rem;
-    border-radius: 1rem;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
-    transition: all 0.3s ease;
-  }
-  
-  .todo:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
-  }
-  
-  .todo-topline {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  
-  .todo-topline div {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  
-  .todo input[type="checkbox"] {
-    width: 1.1rem;
-    height: 1.1rem;
-    accent-color: var(--primary);
-  }
-  
-  .todo span {
-    font-size: 1rem;
-  }
-  
-  .completed span {
-    text-decoration: line-through;
-    color: #bbb;
-  }
-  
-  .todo-details {
-    margin-top: 1rem;
-    padding: 1rem;
-    background-color: #eef2ff;
-    border-left: 5px solid var(--primary);
-    border-radius: 8px;
-    font-size: 0.95rem;
-    line-height: 1.5;
-  }
-  
-  .todo-details.hidden {
-    display: none;
-  }
-  
-  /* ========================================
-     3. Icons (Info, Delete, etc.)
-  ======================================== */
-  .icon-info,
-  .icon-delete {
-    cursor: pointer;
-    font-size: 1.25rem;
-    transition: transform 0.2s;
-  }
-  
-  .icon-info:hover,
-  .icon-delete:hover {
-    transform: scale(1.2);
-  }
-  
-  /* ========================================
-     4. Allgemeine Buttons
-  ======================================== */
-  button {
-    background-color: var(--primary);
-    color: white;
-    padding: 12px 24px;
-    margin-top: 1rem;
-    border: none;
-    border-radius: 10px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background-color 0.25s ease;
-  }
-  
-  button:hover {
-    background-color: var(--primary-dark);
-  }
-  
-  /* ========================================
-     5. Theme Toggle Button (oben rechts)
-  ======================================== */
-  #theme-toggle {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-  }
-  
-  #toggle-theme-button {
-    background-color: var(--secondary);
-    color: white;
-    padding: 8px 16px;
-    border: none;
-    border-radius: 20px;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-  }
-  
-  #toggle-theme-button:hover {
-    background-color: var(--secondary-dark);
-  }
-  
-  /* ========================================
-     6. Neues Todo Formular
-  ======================================== */
-  #new-todo-form {
-    display: none;
-    margin-top: 2rem;
-    background-color: #fff;
-    padding: 1.5rem;
-    border-radius: 1rem;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-    width: 100%;
-    max-width: 640px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  
-  input[type="text"],
-  input[type="date"],
-  textarea,
-  select {
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 1rem;
-    width: 100%;
-    box-sizing: border-box;
-    transition: border 0.2s ease;
-  }
-  
-  input:focus,
-  textarea:focus,
-  select:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-  }
-  
-  textarea {
-    resize: vertical;
-    min-height: 100px;
-  }
-  
-  #save-todo-button,
-  #cancel-todo-button {
-    width: 100%;
-  }
-  
-  /* ========================================
-     7. Erfolgsmeldung
-  ======================================== */
-  #success-message {
-    background-color: var(--secondary);
-    color: white;
-    padding: 12px 24px;
-    border-radius: 8px;
-    margin: 1.5rem auto;
-    width: fit-content;
-    font-size: 1rem;
-    font-weight: 600;
-    text-align: center;
-    transition: opacity 0.4s ease;
-  }
-  
-  #success-message.hidden {
-    display: none;
-  }
-  
-  /* ========================================
-     8. Dark Mode
-  ======================================== */
-  .dark-mode {
-    background-color: #111827;
-    color: #e5e7eb;
-  }
-  
-  .dark-mode h1 {
-    color: #f3f4f6;
-  }
-  
-  .dark-mode .todo,
-  .dark-mode #new-todo-form,
-  .dark-mode .todo-details {
-    background-color: #1f2937;
-    color: #e5e7eb;
-    border: 1px solid #374151;
-  }
-  
-  .dark-mode .todo-details {
-    border-left-color: var(--primary);
-  }
-  
-  .dark-mode button,
-  .dark-mode #toggle-theme-button {
-    background-color: var(--primary);
-  }
-  
-  .dark-mode button:hover,
-  .dark-mode #toggle-theme-button:hover {
-    background-color: var(--primary-dark);
-  }
-  
-  .dark-mode input,
-  .dark-mode textarea,
-  .dark-mode select {
-    background-color: #2d3748;
-    color: white;
-    border: 1px solid #4a5568;
-  }
-  
-  /* ========================================
-     9. Hilfsklassen & Spinner
-  ======================================== */
-  #loading-spinner {
-    font-size: 1.2rem;
-    color: var(--primary);
-    margin-bottom: 20px;
-  }
-  
-  #loading-spinner.hidden,
-  .hidden {
-    display: none;
-  }
-  
-  /* ========================================
-     10. Prioritäts-Badges
-  ======================================== */
-  .todo-priority {
-    font-size: 0.85rem;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 6px;
-    margin-left: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  
-  .priority-low {
-    background-color: #d1fae5;
-    color: #065f46;
-  }
-  
-  .priority-middle {
-    background-color: #fef3c7;
-    color: #92400e;
-  }
-  
-  .priority-high {
-    background-color: #fee2e2;
-    color: #991b1b;
-  }
-  
-  
-  
 
+  .mat { grid-area: mat; position: sticky; top: 2rem; align-self: start; display: grid; grid-template-columns: 1fr; gap: 1.5rem; padding: 0; }
+  .mat > :not(.tabs) { margin-right: 1.5rem; }
+  .mat-foot { grid-area: foot; position: sticky; bottom: 0; padding: 1.5rem 1.5rem 1.5rem 0; }
+  .sheet { grid-area: sheet; border-radius: 0 6px 0 0; padding: 0.75rem 2.5rem 4rem; }
+  h1 { font-size: 1.875rem; }
+  kbd { display: inline; margin-left: 0.5rem; }
+  .button-light { display: flex; align-items: center; justify-content: space-between; }
+  .tabs { flex-direction: column; }
+  .tabs label { border-radius: 6px 0 0 6px; }
+  .toast { left: 19.5rem; }
+}
 
+@media (prefers-reduced-motion: no-preference) {
+  .toast > * { animation: rise 160ms ease-out; }
+  @keyframes rise { from { transform: translateY(0.75rem); opacity: 0; } }
+}
 
-
+@media (forced-colors: active) {
+  .tabs label:has(:checked) { outline: 2px solid Highlight; outline-offset: -4px; }
+  .toast > * { border: 1px solid CanvasText; }
+}

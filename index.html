@@ -1,58 +1,95 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Meine ToDo App</title>
-  <link rel="stylesheet" href="style.css"/>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Aufgabenliste nach Fälligkeit. Läuft im Browser, ohne Konto.">
+  <title>Aufgaben</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/theme.js"></script>
+  <script src="js/app.js" type="module"></script>
 </head>
 <body>
+  <header class="mat">
+    <h1>Aufgaben</h1>
+    <button type="button" id="new-todo" class="button button-light" aria-keyshortcuts="Alt+N">
+      Neue Aufgabe <kbd aria-hidden="true">Alt N</kbd>
+    </button>
 
-  <!-- Ladeanzeige -->
-  <div id="loading-spinner" class="hidden">🔄 Lade Todos...</div>
+    <div class="search" role="search">
+      <label for="search">Suchen</label>
+      <input type="search" id="search" autocomplete="off">
+    </div>
 
-  <!-- Theme-Umschalter -->
-  <div id="theme-toggle">
-    <button id="toggle-theme-button">🌙 Dark Mode</button>
-  </div>
+    <fieldset id="filter" class="tabs">
+      <legend class="visually-hidden">Anzeigen</legend>
+      <label><input type="radio" name="status" value="open" checked><span>Offen</span> <span data-count="open"></span></label>
+      <label><input type="radio" name="status" value="done"><span>Erledigt</span> <span data-count="done"></span></label>
+      <label><input type="radio" name="status" value="all"><span>Alle</span> <span data-count="all"></span></label>
+    </fieldset>
+  </header>
 
-  <!-- Überschrift -->
-  <h1>Meine ToDo Liste</h1>
+  <main class="sheet">
+    <div id="notice" class="notice" role="alert" hidden></div>
+    <div id="todo-list"></div>
+    <noscript><p class="empty">Diese Seite braucht JavaScript.</p></noscript>
+  </main>
 
-  <!-- Suchfeld -->
-  <input
-    type="text"
-    id="search-todo"
-    placeholder="🔍 Todo suchen..."
-    style="margin-bottom: 20px; padding: 10px; width: 300px; border-radius: 8px; border: 1px solid #ccc;"
-  />
-
-  <!-- Liste aller Todos -->
-  <div id="todo-list"></div>
-
-  <!-- Erfolgsmeldung -->
-  <div id="success-message" class="hidden"></div>
-
-  <!-- Button: Neues Todo -->
-  <button id="new-todo-button">+ Neues Todo erstellen</button>
-
-  <!-- Formular: Neues Todo -->
-  <div id="new-todo-form" class="hidden">
-    <input type="text" id="new-todo-title" placeholder="Titel eingeben..." />
-    <textarea id="new-todo-details" placeholder="Details zum Todo..."></textarea>
-    <input type="date" id="new-todo-dueDate" />
-    <input type="text" id="new-todo-responsible" placeholder="Verantwortlich..." />
-    <select id="new-todo-priority">
-      <option value="low">🟢 Low</option>
-      <option value="middle" selected>🟡 Middle</option>
-      <option value="high">🔴 High</option>
+  <footer class="mat-foot">
+    <label for="theme">Darstellung</label>
+    <select id="theme">
+      <option value="system">Wie das System</option>
+      <option value="light">Hell</option>
+      <option value="dark">Dunkel</option>
     </select>
-    <button id="save-todo-button">✅ Speichern</button>
-    <button id="cancel-todo-button">❌ Abbrechen</button>
-  </div>
+    <p>Die Aufgaben bleiben in diesem Browser gespeichert.</p>
+  </footer>
 
-  <!-- JavaScript -->
-  <script src="app.js"></script>
+  <dialog id="editor" aria-labelledby="editor-heading">
+    <form id="editor-form" novalidate>
+      <h2 id="editor-heading">Neue Aufgabe</h2>
+
+      <div class="field">
+        <label for="field-title">Titel</label>
+        <input type="text" id="field-title" name="title" maxlength="200" autocomplete="off" required aria-describedby="title-error">
+        <p id="title-error" class="field-error" hidden>Ohne Titel lässt sich die Aufgabe nicht speichern.</p>
+      </div>
+
+      <div class="field">
+        <label for="field-description">Details</label>
+        <textarea id="field-description" name="description" rows="4" maxlength="4000"></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="field-due">Fällig am</label>
+          <input type="date" id="field-due" name="dueDate">
+        </div>
+        <div class="field">
+          <label for="field-priority">Priorität</label>
+          <select id="field-priority" name="priority">
+            <option value="1">Hoch</option>
+            <option value="2" selected>Mittel</option>
+            <option value="3">Niedrig</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="field-responsible">Verantwortlich</label>
+        <input type="text" id="field-responsible" name="responsible" maxlength="80" autocomplete="off">
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="button button-dark">Speichern</button>
+        <button type="button" id="editor-cancel" class="button button-quiet">Abbrechen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
 </body>
 </html>
-
